@@ -25,7 +25,7 @@ else:
     PY3 = True
     from importlib import reload as reload_module
     def b(s):
-        return bytes(s, DEFAULT_ENCODING)
+        return s.encode('latin-1')
     from io import StringIO, BytesIO
     text_type = str
     binary_type = bytes
@@ -50,8 +50,10 @@ def ensure_text(s, encoding=None):
         return s
     if PY3 and isinstance(s, memoryview):
         s = bytes(s)
-    if isinstance(s, (bytes, bytearray)):
-        return s.decode(encoding)
+    if isinstance(s, bytearray):
+        return bytes(s).decode(encoding)
+    if isinstance(s, bytes):
+        return bytes.decode(s, encoding)
     raise TypeError(
         "expected str or bytes-like object, got %s" % type(s).__name__
     )
