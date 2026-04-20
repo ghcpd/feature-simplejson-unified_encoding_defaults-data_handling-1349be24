@@ -25,7 +25,8 @@ else:
     PY3 = True
     from importlib import reload as reload_module
     def b(s):
-        return bytes(s, DEFAULT_ENCODING)
+        # Preserve a 1:1 mapping from code points 0-255 to bytes.
+        return bytes(s, 'latin-1')
     from io import StringIO, BytesIO
     text_type = str
     binary_type = bytes
@@ -48,8 +49,8 @@ def ensure_text(s, encoding=None):
         encoding = DEFAULT_ENCODING
     if isinstance(s, text_type):
         return s
-    if PY3 and isinstance(s, memoryview):
-        s = bytes(s)
+    if PY3 and isinstance(s, (bytes, bytearray, memoryview)):
+        return memoryview(s).tobytes().decode(encoding)
     if isinstance(s, (bytes, bytearray)):
         return s.decode(encoding)
     raise TypeError(
