@@ -2,8 +2,11 @@
 """
 import sys
 
-# Library-wide default encoding, used by coercion utilities below.
+# Default text encoding used by coercion utilities below.
 DEFAULT_ENCODING = 'utf-8'
+# The b() helper emulates Python 2 byte literals, so it needs a one-byte
+# encoding instead of UTF-8's multibyte text encoding.
+BYTE_LITERAL_ENCODING = 'latin-1'
 
 if sys.version_info[0] < 3:
     PY3 = False
@@ -25,7 +28,7 @@ else:
     PY3 = True
     from importlib import reload as reload_module
     def b(s):
-        return bytes(s, DEFAULT_ENCODING)
+        return bytes(s, BYTE_LITERAL_ENCODING)
     from io import StringIO, BytesIO
     text_type = str
     binary_type = bytes
@@ -49,9 +52,9 @@ def ensure_text(s, encoding=None):
     if isinstance(s, text_type):
         return s
     if PY3 and isinstance(s, memoryview):
-        s = bytes(s)
+        s = s.tobytes()
     if isinstance(s, (bytes, bytearray)):
-        return s.decode(encoding)
+        return memoryview(s).tobytes().decode(encoding)
     raise TypeError(
         "expected str or bytes-like object, got %s" % type(s).__name__
     )

@@ -1,0 +1,1799 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `3794091c-272b-4286-a1ba-f49ad085fa6a`  
+> - **Started:** 4/20/2026, 7:34:44 AM  
+> - **Duration:** 2m 27s  
+> - **Exported:** 4/20/2026, 7:37:12 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_440a87cb.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief first so I can make the right change cleanly.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_440a87cb.txt.**
+
+/tmp/prompt_440a87cb.txt
+
+<details>
+<summary>56 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: simplejson/simplejson
+7. - Local repo: /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo  (read & edit files here)
+8. - Docker container: bugbash-c0f8c3a7  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Decoding bytes with non-ASCII content produces garbled output after upgrading to latest
+12. 
+13. I just upgraded simplejson to the latest version and noticed that decoding JSON from raw bytes is now broken when the content contains non-ASCII characters like the Euro sign or accented letters.
+14. 
+15. Before the upgrade, I could pass UTF-8 encoded byte strings to `simplejson.loads()` and everything decoded correctly. Now the same byte strings produce garbage characters instead of the expected Unicode text.
+16. 
+17. For example, I have a service that receives JSON payloads as raw bytes over a socket. The payload contains currency symbols (€) and other international characters. After the upgrade, these characters come through as garbled sequences — like 'â\x82¬' instead of '€'. The rest of my JSON parsing works fine for ASCII-only content, it's only the multi-byte UTF-8 characters that get mangled.
+18. 
+19. I also use the `b()` helper from `simplejson.compat` in a few places for cross-version compatibility, and I'm wondering if something changed there too — the byte strings it produces seem longer than they used to be for the same input.
+20. 
+21. My environment:
+22. - Python 3.11.4
+23. - simplejson latest from pip
+24. - Ubuntu 22.04
+25. 
+26. I initially thought this might be a Python 3.11 issue or maybe something with my locale settings, but I tested on a fresh virtualenv and the problem persists. A colleague on Python 3.10 sees the same thing after upgrading.
+27. 
+28. This is blocking our deployment since our API returns JSON with international content and customers are seeing mojibake in their responses.
+29. 
+30. ## Setup (if needed)
+31. ```bash
+32. docker exec bugbash-c0f8c3a7 bash -c "cd /repo && pip install -e ."
+33. ```
+34. 
+35. ## Testing
+36. Files are bind-mounted — edits in /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo are immediately visible
+37. in the container. No sync step is needed.
+38. ```bash
+39. docker exec bugbash-c0f8c3a7 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_decode.py::TestDecode::test_bytes_decode simplejson/tests/test_dump.py::TestDump::test_bytes_key simplejson/tests/test_dump.py::TestDump::test_bytes_nested simplejson/tests/test_dump.py::TestDump::test_bytes_toplevel simplejson/tests/test_encode_basestring_ascii.py::TestEncodeBaseStringAscii::test_c_encode_basestring_ascii simplejson/tests/test_encode_basestring_ascii.py::TestEncodeBaseStringAscii::test_py_encode_basestring_ascii simplejson/tests/test_scanstring.py::TestScanString::test_issue3623 simplejson/tests/test_unicode.py::TestUnicode::test_ensure_ascii_false_bytestring_encoding -xvs"
+40. ```
+41. 
+42. ## Workflow
+43. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo.
+44.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+45. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+46. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo.
+47. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+48.    docker exec bugbash-c0f8c3a7 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_decode.py::TestDecode::test_bytes_decode simplejson/tests/test_dump.py::TestDump::test_bytes_key simplejson/tests/test_dump.py::TestDump::test_bytes_nested simplejson/tests/test_dump.py::TestDump::test_bytes_toplevel simplejson/tests/test_encode_basestring_ascii.py::TestEncodeBaseStringAscii::test_c_encode_basestring_ascii simplejson/tests/test_encode_basestring_ascii.py::TestEncodeBaseStringAscii::test_py_encode_basestring_ascii simplejson/tests/test_scanstring.py::TestScanString::test_issue3623 simplejson/tests/test_unicode.py::TestUnicode::test_ensure_ascii_false_bytestring_encoding -xvs"
+49. 5. **Iterate** until all tests pass.
+50. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo && git diff` to output the final patch.
+51. 
+52. IMPORTANT:
+53. - Only modify files necessary to fix the bug.
+54. - Do NOT refactor or change unrelated code.
+55. - Ensure ALL existing tests still pass.
+56.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### 💬 Copilot
+
+The issue points to shared byte/unicode handling, so I’m tracing the decode path and the `compat.b()` helper together before changing anything.
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def loads|class JSONDecoder|encoding|def b\\(|b\\s*=|bytes",
+  "path": "/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+Output too large to read at once (28.9 KB). Saved to: /tmp/copilot-tool-output-1776670499464-y2fgzi.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py:5:# Library-wide default encoding, used by coercion utilities below.
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py:10:    def b(s):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py:23:    bytes_types = (str,)
+/tmp/bugbash_f
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo**
+
+"simplejson/**/*.py" in /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo
+
+<details>
+<summary>44 matches</summary>
+
+```
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/errors.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/raw_json.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/scanner.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tool.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_namedtuple.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_decimal.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_raw_json.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_indent.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_subinterpreters.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_str_subclass.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/_helpers.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_errors.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_tuple.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_recursion.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_default.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_tool.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_fail.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_pass1.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_item_sort_key.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_float.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_for_json.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/__init__.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_encode_basestring_ascii.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_bitsize_int_as_string.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_free_threading.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_scanstring.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_bigint_as_string.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_check_circular.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_pass3.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_unicode.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_encode_for_html.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_iterable.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_pass2.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_separators.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_dump.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_subclass.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_decode.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/_cibw_runner.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/tests/test_speedups.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/ordered_dict.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py.**
+
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py
+
+<details>
+<summary>58 lines</summary>
+
+```
+1. """Python 3 compatibility shims
+2. """
+3. import sys
+4. 
+5. # Library-wide default encoding, used by coercion utilities below.
+6. DEFAULT_ENCODING = 'utf-8'
+7. 
+8. if sys.version_info[0] < 3:
+9.     PY3 = False
+10.     def b(s):
+11.         return s
+12.     try:
+13.         from cStringIO import StringIO
+14.     except ImportError:
+15.         from StringIO import StringIO
+16.     BytesIO = StringIO
+17.     text_type = unicode
+18.     binary_type = str
+19.     string_types = (basestring,)
+20.     integer_types = (int, long)
+21.     unichr = unichr
+22.     reload_module = reload
+23.     bytes_types = (str,)
+24. else:
+25.     PY3 = True
+26.     from importlib import reload as reload_module
+27.     def b(s):
+28.         return bytes(s, DEFAULT_ENCODING)
+29.     from io import StringIO, BytesIO
+30.     text_type = str
+31.     binary_type = bytes
+32.     string_types = (str,)
+33.     integer_types = (int,)
+34.     unichr = chr
+35.     bytes_types = (bytes, bytearray, memoryview)
+36. 
+37. long_type = integer_types[-1]
+38. 
+39. 
+40. def ensure_text(s, encoding=None):
+41.     """Coerce a bytes-like object to text (str on Py3, unicode on Py2).
+42. 
+43.     If *s* is already the appropriate text type it is returned unchanged.
+44.     If *s* is a bytes-like object it is decoded using *encoding*
+45.     (defaulting to DEFAULT_ENCODING).
+46.     """
+47.     if encoding is None:
+48.         encoding = DEFAULT_ENCODING
+49.     if isinstance(s, text_type):
+50.         return s
+51.     if PY3 and isinstance(s, memoryview):
+52.         s = bytes(s)
+53.     if isinstance(s, (bytes, bytearray)):
+54.         return s.decode(encoding)
+55.     raise TypeError(
+56.         "expected str or bytes-like object, got %s" % type(s).__name__
+57.     )
+58.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def loads|def dumps|encoding=|DEFAULT_ENCODING|encoding\\)|encoding,|bytes_type|binary_type|text_type",
+  "path": "/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py",
+  "output_mode": "content",
+  "-n": true,
+  "C": 4
+}
+```
+
+</details>
+
+<details>
+<summary>11 lines</summary>
+
+```
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py:102:    >>> def loads_lines(docs):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py:112:    >>> def dumps_lines(objs):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py:157:         encoding='utf-8', default=None, use_decimal=True,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py:259:            separators=separators, encoding=encoding,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py:277:def dumps(obj, skipkeys=False, ensure_ascii=True, check_circular=True,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py:279:          encoding='utf-8', default=None, use_decimal=True,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py:385:        separators=separators, encoding=encoding, default=default,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py:402:def load(fp, encoding=None, cls=None, object_hook=None, parse_float=None,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py:454:        encoding=encoding, cls=cls, object_hook=object_hook,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py:461:def loads(s, encoding=None, cls=None, object_hook=None, parse_float=None,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py:538:    return cls(encoding=encoding, **kw).decode(s)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "encoding|bytes|string",
+  "path": "/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py",
+  "output_mode": "content",
+  "-n": true,
+  "C": 4,
+  "head_limit": 120
+}
+```
+
+</details>
+
+<details>
+<summary>46 lines</summary>
+
+```
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:6:from .compat import PY3, unichr, bytes_types, ensure_text
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:10:def _import_c_scanstring():
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:12:        from ._speedups import scanstring
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:13:        return scanstring
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:16:c_scanstring = _import_c_scanstring()
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:47:        """Backport of the integer string length conversion limitation
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:52:            raise ValueError("Exceeds the limit (%s) for integer string conversion: value has %s digits" % (INT_MAX_STR_DIGITS, len(s)))
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:68:def py_scanstring(s, end, encoding=None, strict=True,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:72:    """Scan the string s for a JSON string. End is the index of the
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:73:    character in s after the quote that started the JSON string.
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:74:    Unescapes all valid JSON string escape sequences and raises ValueError
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:75:    on attempt to decode an invalid string. If strict is False then literal
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:76:    control characters are allowed in the string.
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:78:    Returns a tuple of the decoded string and the index of the character in s
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:80:    if encoding is None:
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:81:        encoding = DEFAULT_ENCODING
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:89:                "Unterminated string starting at", s, begin)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:93:        # Content is contains zero or more unescaped string characters
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:96:                content = unicode(content, encoding)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:98:        # Terminator is the end of string, a literal control character,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:113:                "Unterminated string starting at", s, begin)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:143:scanstring = c_scanstring or py_scanstring
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:148:def JSONObject(state, encoding, strict, scan_once, object_hook,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:158:    # check will raise a more specific ValueError if the string is empty
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:180:        key, end = scanstring(s, end, encoding, strict)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:304:    | string        | str, unicode      |
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:323:    def __init__(self, encoding=None, object_hook=None, parse_float=None,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:328:        *encoding* determines the encoding used to interpret any
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:332:        Note that currently only encodings that are a superset of ASCII work,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:333:        strings of other encodings should be passed in as :class:`unicode`.
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:349:        *parse_float*, if specified, will be called with the string of every
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:354:        *parse_int*, if specified, will be called with the string of every
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:363:        called with one of the following strings: ``'-Infinity'``,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:368:        invalid control character in a string. The default setting of
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:370:        ``False`` then control characters will be allowed in strings.
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:373:        if encoding is None:
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:374:            encoding = DEFAULT_ENCODING
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:375:        self.encoding = encoding
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:385:        self.parse_string = scanstring
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:390:        """Return the Python representation of ``s`` (a ``str``, ``bytes``,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:394:        if _PY3 and isinstance(s, bytes_types):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:395:            s = ensure_text(s, self.encoding)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:409:        This can be used to decode a JSON document from a string that may
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:417:        if _PY3 and isinstance(s, bytes_types):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:418:            s = ensure_text(s, self.encoding)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:420:            raise TypeError("Input string must be text, not bytes")
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "encoding|bytes|string|DEFAULT_ENCODING",
+  "path": "/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py",
+  "output_mode": "content",
+  "-n": true,
+  "C": 4,
+  "head_limit": 160
+}
+```
+
+</details>
+
+<details>
+<summary>86 lines</summary>
+
+```
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:9:from .compat import (binary_type, text_type, string_types, integer_types,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:10:                     PY3, bytes_types, ensure_text)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:18:        return (_speedups.encode_basestring_ascii,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:19:                _speedups.encode_basestring,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:23:c_encode_basestring_ascii, c_encode_basestring, c_make_encoder = (
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:54:def py_encode_basestring(s, _PY3=PY3, _q=u'"'):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:55:    """Return a JSON representation of a Python string
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:60:            s = bytes(s)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:61:        if isinstance(s, (bytes, bytearray)):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:83:def py_encode_basestring_ascii(s, _PY3=PY3):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:84:    """Return an ASCII-only JSON representation of a Python string
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:89:            s = bytes(s)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:90:        if isinstance(s, (bytes, bytearray)):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:124:encode_basestring_ascii = (
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:125:    c_encode_basestring_ascii or py_encode_basestring_ascii)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:127:encode_basestring = (
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:128:    c_encode_basestring or py_encode_basestring)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:142:    | str, unicode      | string        |
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:164:                 indent=None, separators=None, encoding='utf-8', default=None,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:166:                 tuple_as_array=True, bigint_as_string=False,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:168:                 int_as_string_bitcount=None, iterable_as_array=False):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:172:        encoding of keys that are not str, int, long, float or None.  If
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:180:        objects will be checked for circular references during encoding to
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:194:        If indent is a string, then JSON array elements and object members
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:195:        will be pretty-printed with a newline followed by that string repeated
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:199:        and is converted to a string with that many spaces.
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:210:        If encoding is not None, then all input strings will be
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:211:        transformed into unicode using that encoding prior to JSON-encoding.
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:228:        If bigint_as_string is true (not the default), ints 2**53 and higher
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:229:        or lower than -2**53 will be encoded as strings. This is to avoid the
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:232:        If int_as_string_bitcount is a positive number (n), then int of size
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:234:        encoded as strings.
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:241:        method will use the return value of that method for encoding as JSON
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:260:        self.bigint_as_string = bigint_as_string
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:264:        self.int_as_string_bitcount = int_as_string_bitcount
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:265:        if indent is not None and not isinstance(indent, string_types):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:274:        self.encoding = encoding
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:298:        """Return a JSON string representation of a Python data structure.
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:306:        if isinstance(o, bytes_types):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:307:            _encoding = self.encoding
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:308:            if (_encoding is not None and not (_encoding == 'utf-8')):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:309:                o = ensure_text(o, _encoding)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:311:                o = ensure_text(o, _encoding or 'utf-8')
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:312:        if isinstance(o, string_types):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:314:                return encode_basestring_ascii(o)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:316:                return encode_basestring(o)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:329:        """Encode the given object and yield each string
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:343:            _encoder = encode_basestring_ascii
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:345:            _encoder = encode_basestring
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:346:        if self.encoding != 'utf-8' and self.encoding is not None:
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:347:            def _encoder(o, _orig_encoder=_encoder, _encoding=self.encoding):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:348:                if isinstance(o, bytes_types):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:349:                    o = ensure_text(o, _encoding)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:380:        int_as_string_bitcount = (
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:381:            53 if self.bigint_as_string else self.int_as_string_bitcount)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:388:                int_as_string_bitcount,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:389:                self.item_sort_key, self.encoding, self.for_json,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:397:                int_as_string_bitcount,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:398:                self.item_sort_key, self.encoding, self.for_json,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:416:    as these characters are not valid in JavaScript strings (see
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:446:        _int_as_string_bitcount, _item_sort_key,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:447:        _encoding,_for_json,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:452:        string_types=string_types,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:464:        bytes_types=bytes_types,
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:474:    if (_int_as_string_bitcount is not None and
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:475:        (_int_as_string_bitcount <= 0 or
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:476:         not isinstance(_int_as_string_bitcount, integer_types))):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:477:        raise TypeError("int_as_string_bitcount must be a positive integer")
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:490:            _int_as_string_bitcount is None
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:492:            _int_as_string_bitcount < 1
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:499:            (-1 << _int_as_string_bitcount)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:501:            (1 << _int_as_string_bitcount)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:531:                if isinstance(value, string_types):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:533:                elif _PY3 and isinstance(value, bytes_types) and _encoding is not None:
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:589:    def _stringify_key(key):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:590:        if isinstance(key, string_types): # pragma: no cover
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:592:        elif _PY3 and isinstance(key, bytes_types) and _encoding is not None:
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:593:            key = ensure_text(key, _encoding)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:642:                if not isinstance(k, string_types):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:643:                    k = _stringify_key(k)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:651:            if not (_item_sort_key or isinstance(key, string_types)):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:652:                key = _stringify_key(key)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:663:                if isinstance(value, string_types):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:665:                elif _PY3 and isinstance(value, bytes_types) and _encoding is not None:
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:717:        if isinstance(o, string_types):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:719:        elif _PY3 and isinstance(o, bytes_types) and _encoding is not None:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### 💬 Copilot
+
+I found a likely shared choke point: the library-wide default encoding helper is now feeding both decode and byte-string encoding paths. I’m reading the exact call sites before patching.
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py.**
+
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py (lines 140-220)
+
+<details>
+<summary>81 lines</summary>
+
+```
+140.         return collections.OrderedDict
+141.     except AttributeError:
+142.         from . import ordered_dict
+143.         return ordered_dict.OrderedDict
+144. OrderedDict = _import_OrderedDict()
+145. 
+146. def _import_c_make_encoder():
+147.     try:
+148.         from ._speedups import make_encoder
+149.         return make_encoder
+150.     except ImportError:
+151.         return None
+152. 
+153. _default_encoder = JSONEncoder()
+154. 
+155. def dump(obj, fp, skipkeys=False, ensure_ascii=True, check_circular=True,
+156.          allow_nan=False, cls=None, indent=None, separators=None,
+157.          encoding='utf-8', default=None, use_decimal=True,
+158.          namedtuple_as_object=True, tuple_as_array=True,
+159.          bigint_as_string=False, sort_keys=False, item_sort_key=None,
+160.          for_json=False, ignore_nan=False, int_as_string_bitcount=None,
+161.          iterable_as_array=False, **kw):
+162.     """Serialize ``obj`` as a JSON formatted stream to ``fp`` (a
+163.     ``.write()``-supporting file-like object).
+164. 
+165.     If *skipkeys* is true then ``dict`` keys that are not basic types
+166.     (``str``, ``int``, ``long``, ``float``, ``bool``, ``None``)
+167.     will be skipped instead of raising a ``TypeError``.
+168. 
+169.     If *ensure_ascii* is false (default: ``True``), then the output may
+170.     contain non-ASCII characters, so long as they do not need to be escaped
+171.     by JSON. When it is true, all non-ASCII characters are escaped.
+172. 
+173.     If *allow_nan* is true (default: ``False``), then out of range ``float``
+174.     values (``nan``, ``inf``, ``-inf``) will be serialized to
+175.     their JavaScript equivalents (``NaN``, ``Infinity``, ``-Infinity``)
+176.     instead of raising a ValueError. See
+177.     *ignore_nan* for ECMA-262 compliant behavior.
+178. 
+179.     If *indent* is a string, then JSON array elements and object members
+180.     will be pretty-printed with a newline followed by that string repeated
+181.     for each level of nesting. ``None`` (the default) selects the most compact
+182.     representation without any newlines.
+183. 
+184.     If specified, *separators* should be an
+185.     ``(item_separator, key_separator)`` tuple.  The default is ``(', ', ': ')``
+186.     if *indent* is ``None`` and ``(',', ': ')`` otherwise.  To get the most
+187.     compact JSON representation, you should specify ``(',', ':')`` to eliminate
+188.     whitespace.
+189. 
+190.     *encoding* is the character encoding for str instances, default is UTF-8.
+191. 
+192.     *default(obj)* is a function that should return a serializable version
+193.     of obj or raise ``TypeError``. The default simply raises ``TypeError``.
+194. 
+195.     If *use_decimal* is true (default: ``True``) then decimal.Decimal
+196.     will be natively serialized to JSON with full precision.
+197. 
+198.     If *namedtuple_as_object* is true (default: ``True``),
+199.     :class:`tuple` subclasses with ``_asdict()`` methods will be encoded
+200.     as JSON objects.
+201. 
+202.     If *tuple_as_array* is true (default: ``True``),
+203.     :class:`tuple` (and subclasses) will be encoded as JSON arrays.
+204. 
+205.     If *iterable_as_array* is true (default: ``False``),
+206.     any object not in the above table that implements ``__iter__()``
+207.     will be encoded as a JSON array.
+208. 
+209.     If *bigint_as_string* is true (default: ``False``), ints 2**53 and higher
+210.     or lower than -2**53 will be encoded as strings. This is to avoid the
+211.     rounding that happens in Javascript otherwise. Note that this is still a
+212.     lossy operation that will not round-trip correctly and should be used
+213.     sparingly.
+214. 
+215.     If *int_as_string_bitcount* is a positive number (n), then int of size
+216.     greater than or equal to 2**n or lower than or equal to -2**n will be
+217.     encoded as strings.
+218. 
+219.     If specified, *item_sort_key* is a callable used to sort the items in
+220.     each dictionary. This is useful if you want to sort items other than
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py.**
+
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/__init__.py (lines 260-560)
+
+<details>
+<summary>301 lines</summary>
+
+```
+260.             default=default, use_decimal=use_decimal,
+261.             namedtuple_as_object=namedtuple_as_object,
+262.             tuple_as_array=tuple_as_array,
+263.             iterable_as_array=iterable_as_array,
+264.             bigint_as_string=bigint_as_string,
+265.             sort_keys=sort_keys,
+266.             item_sort_key=item_sort_key,
+267.             for_json=for_json,
+268.             ignore_nan=ignore_nan,
+269.             int_as_string_bitcount=int_as_string_bitcount,
+270.             **kw).iterencode(obj)
+271.     # could accelerate with writelines in some versions of Python, at
+272.     # a debuggability cost
+273.     for chunk in iterable:
+274.         fp.write(chunk)
+275. 
+276. 
+277. def dumps(obj, skipkeys=False, ensure_ascii=True, check_circular=True,
+278.           allow_nan=False, cls=None, indent=None, separators=None,
+279.           encoding='utf-8', default=None, use_decimal=True,
+280.           namedtuple_as_object=True, tuple_as_array=True,
+281.           bigint_as_string=False, sort_keys=False, item_sort_key=None,
+282.           for_json=False, ignore_nan=False, int_as_string_bitcount=None,
+283.           iterable_as_array=False, **kw):
+284.     """Serialize ``obj`` to a JSON formatted ``str``.
+285. 
+286.     If ``skipkeys`` is true then ``dict`` keys that are not basic types
+287.     (``str``, ``int``, ``long``, ``float``, ``bool``, ``None``)
+288.     will be skipped instead of raising a ``TypeError``.
+289. 
+290.     If *ensure_ascii* is false (default: ``True``), then the output may
+291.     contain non-ASCII characters, so long as they do not need to be escaped
+292.     by JSON. When it is true, all non-ASCII characters are escaped.
+293. 
+294.     If ``check_circular`` is false, then the circular reference check
+295.     for container types will be skipped and a circular reference will
+296.     result in an ``OverflowError`` (or worse).
+297. 
+298.     If *allow_nan* is true (default: ``False``), then out of range ``float``
+299.     values (``nan``, ``inf``, ``-inf``) will be serialized to
+300.     their JavaScript equivalents (``NaN``, ``Infinity``, ``-Infinity``)
+301.     instead of raising a ValueError. See
+302.     *ignore_nan* for ECMA-262 compliant behavior.
+303. 
+304.     If ``indent`` is a string, then JSON array elements and object members
+305.     will be pretty-printed with a newline followed by that string repeated
+306.     for each level of nesting. ``None`` (the default) selects the most compact
+307.     representation without any newlines. For backwards compatibility with
+308.     versions of simplejson earlier than 2.1.0, an integer is also accepted
+309.     and is converted to a string with that many spaces.
+310. 
+311.     If specified, ``separators`` should be an
+312.     ``(item_separator, key_separator)`` tuple.  The default is ``(', ', ': ')``
+313.     if *indent* is ``None`` and ``(',', ': ')`` otherwise.  To get the most
+314.     compact JSON representation, you should specify ``(',', ':')`` to eliminate
+315.     whitespace.
+316. 
+317.     ``encoding`` is the character encoding for bytes instances, default is
+318.     UTF-8.
+319. 
+320.     ``default(obj)`` is a function that should return a serializable version
+321.     of obj or raise TypeError. The default simply raises TypeError.
+322. 
+323.     If *use_decimal* is true (default: ``True``) then decimal.Decimal
+324.     will be natively serialized to JSON with full precision.
+325. 
+326.     If *namedtuple_as_object* is true (default: ``True``),
+327.     :class:`tuple` subclasses with ``_asdict()`` methods will be encoded
+328.     as JSON objects.
+329. 
+330.     If *tuple_as_array* is true (default: ``True``),
+331.     :class:`tuple` (and subclasses) will be encoded as JSON arrays.
+332. 
+333.     If *iterable_as_array* is true (default: ``False``),
+334.     any object not in the above table that implements ``__iter__()``
+335.     will be encoded as a JSON array.
+336. 
+337.     If *bigint_as_string* is true (not the default), ints 2**53 and higher
+338.     or lower than -2**53 will be encoded as strings. This is to avoid the
+339.     rounding that happens in Javascript otherwise.
+340. 
+341.     If *int_as_string_bitcount* is a positive number (n), then int of size
+342.     greater than or equal to 2**n or lower than or equal to -2**n will be
+343.     encoded as strings.
+344. 
+345.     If specified, *item_sort_key* is a callable used to sort the items in
+346.     each dictionary. This is useful if you want to sort items other than
+347.     in alphabetical order by key. This option takes precedence over
+348.     *sort_keys*.
+349. 
+350.     If *sort_keys* is true (default: ``False``), the output of dictionaries
+351.     will be sorted by item.
+352. 
+353.     If *for_json* is true (default: ``False``), objects with a ``for_json()``
+354.     method will use the return value of that method for encoding as JSON
+355.     instead of the object.
+356. 
+357.     If *ignore_nan* is true (default: ``False``), then out of range
+358.     :class:`float` values (``nan``, ``inf``, ``-inf``) will be serialized as
+359.     ``null`` in compliance with the ECMA-262 specification. If true, this will
+360.     override *allow_nan*.
+361. 
+362.     To use a custom ``JSONEncoder`` subclass (e.g. one that overrides the
+363.     ``.default()`` method to serialize additional types), specify it with
+364.     the ``cls`` kwarg. NOTE: You should use *default* instead of subclassing
+365.     whenever possible.
+366. 
+367.     """
+368.     # cached encoder
+369.     if (not skipkeys and ensure_ascii and
+370.         check_circular and not allow_nan and
+371.         cls is None and indent is None and separators is None and
+372.         encoding == 'utf-8' and default is None and use_decimal
+373.         and namedtuple_as_object and tuple_as_array and not iterable_as_array
+374.         and not bigint_as_string and not sort_keys
+375.         and not item_sort_key and not for_json
+376.         and not ignore_nan and int_as_string_bitcount is None
+377.         and not kw
+378.     ):
+379.         return _default_encoder.encode(obj)
+380.     if cls is None:
+381.         cls = JSONEncoder
+382.     return cls(
+383.         skipkeys=skipkeys, ensure_ascii=ensure_ascii,
+384.         check_circular=check_circular, allow_nan=allow_nan, indent=indent,
+385.         separators=separators, encoding=encoding, default=default,
+386.         use_decimal=use_decimal,
+387.         namedtuple_as_object=namedtuple_as_object,
+388.         tuple_as_array=tuple_as_array,
+389.         iterable_as_array=iterable_as_array,
+390.         bigint_as_string=bigint_as_string,
+391.         sort_keys=sort_keys,
+392.         item_sort_key=item_sort_key,
+393.         for_json=for_json,
+394.         ignore_nan=ignore_nan,
+395.         int_as_string_bitcount=int_as_string_bitcount,
+396.         **kw).encode(obj)
+397. 
+398. 
+399. _default_decoder = JSONDecoder()
+400. 
+401. 
+402. def load(fp, encoding=None, cls=None, object_hook=None, parse_float=None,
+403.         parse_int=None, parse_constant=None, object_pairs_hook=None,
+404.         use_decimal=False, allow_nan=False, array_hook=None, **kw):
+405.     """Deserialize ``fp`` (a ``.read()``-supporting file-like object containing
+406.     a JSON document as `str` or `bytes`) to a Python object.
+407. 
+408.     *encoding* determines the encoding used to interpret any
+409.     `bytes` objects decoded by this instance (``'utf-8'`` by
+410.     default). It has no effect when decoding `str` objects.
+411. 
+412.     *object_hook*, if specified, will be called with the result of every
+413.     JSON object decoded and its return value will be used in place of the
+414.     given :class:`dict`.  This can be used to provide custom
+415.     deserializations (e.g. to support JSON-RPC class hinting).
+416. 
+417.     *object_pairs_hook* is an optional function that will be called with
+418.     the result of any object literal decode with an ordered list of pairs.
+419.     The return value of *object_pairs_hook* will be used instead of the
+420.     :class:`dict`.  This feature can be used to implement custom decoders
+421.     that rely on the order that the key and value pairs are decoded (for
+422.     example, :func:`collections.OrderedDict` will remember the order of
+423.     insertion). If *object_hook* is also defined, the *object_pairs_hook*
+424.     takes priority.
+425. 
+426.     *parse_float*, if specified, will be called with the string of every
+427.     JSON float to be decoded. By default, this is equivalent to
+428.     ``float(num_str)``. This can be used to use another datatype or parser
+429.     for JSON floats (e.g. :class:`decimal.Decimal`).
+430. 
+431.     *parse_int*, if specified, will be called with the string of every
+432.     JSON int to be decoded. By default, this is equivalent to
+433.     ``int(num_str)``.  This can be used to use another datatype or parser
+434.     for JSON integers (e.g. :class:`float`).
+435. 
+436.     *allow_nan*, if True (default false), will allow the parser to
+437.     accept the non-standard floats ``NaN``, ``Infinity``, and ``-Infinity``
+438.     and enable the use of the deprecated *parse_constant*.
+439. 
+440.     If *use_decimal* is true (default: ``False``) then it implies
+441.     parse_float=decimal.Decimal for parity with ``dump``.
+442. 
+443.     *parse_constant*, if specified, will be
+444.     called with one of the following strings: ``'-Infinity'``,
+445.     ``'Infinity'``, ``'NaN'``. It is not recommended to use this feature,
+446.     as it is rare to parse non-compliant JSON containing these values.
+447. 
+448.     To use a custom ``JSONDecoder`` subclass, specify it with the ``cls``
+449.     kwarg. NOTE: You should use *object_hook* or *object_pairs_hook* instead
+450.     of subclassing whenever possible.
+451. 
+452.     """
+453.     return loads(fp.read(),
+454.         encoding=encoding, cls=cls, object_hook=object_hook,
+455.         parse_float=parse_float, parse_int=parse_int,
+456.         parse_constant=parse_constant, object_pairs_hook=object_pairs_hook,
+457.         use_decimal=use_decimal, allow_nan=allow_nan,
+458.         array_hook=array_hook, **kw)
+459. 
+460. 
+461. def loads(s, encoding=None, cls=None, object_hook=None, parse_float=None,
+462.         parse_int=None, parse_constant=None, object_pairs_hook=None,
+463.         use_decimal=False, allow_nan=False, array_hook=None, **kw):
+464.     """Deserialize ``s`` (a ``str`` or ``unicode`` instance containing a JSON
+465.     document) to a Python object.
+466. 
+467.     *encoding* determines the encoding used to interpret any
+468.     :class:`bytes` objects decoded by this instance (``'utf-8'`` by
+469.     default). It has no effect when decoding :class:`unicode` objects.
+470. 
+471.     *object_hook*, if specified, will be called with the result of every
+472.     JSON object decoded and its return value will be used in place of the
+473.     given :class:`dict`.  This can be used to provide custom
+474.     deserializations (e.g. to support JSON-RPC class hinting).
+475. 
+476.     *object_pairs_hook* is an optional function that will be called with
+477.     the result of any object literal decode with an ordered list of pairs.
+478.     The return value of *object_pairs_hook* will be used instead of the
+479.     :class:`dict`.  This feature can be used to implement custom decoders
+480.     that rely on the order that the key and value pairs are decoded (for
+481.     example, :func:`collections.OrderedDict` will remember the order of
+482.     insertion). If *object_hook* is also defined, the *object_pairs_hook*
+483.     takes priority.
+484. 
+485.     *parse_float*, if specified, will be called with the string of every
+486.     JSON float to be decoded.  By default, this is equivalent to
+487.     ``float(num_str)``. This can be used to use another datatype or parser
+488.     for JSON floats (e.g. :class:`decimal.Decimal`).
+489. 
+490.     *parse_int*, if specified, will be called with the string of every
+491.     JSON int to be decoded.  By default, this is equivalent to
+492.     ``int(num_str)``.  This can be used to use another datatype or parser
+493.     for JSON integers (e.g. :class:`float`).
+494. 
+495.     *allow_nan*, if True (default false), will allow the parser to
+496.     accept the non-standard floats ``NaN``, ``Infinity``, and ``-Infinity``
+497.     and enable the use of the deprecated *parse_constant*.
+498. 
+499.     If *use_decimal* is true (default: ``False``) then it implies
+500.     parse_float=decimal.Decimal for parity with ``dump``.
+501. 
+502.     *parse_constant*, if specified, will be
+503.     called with one of the following strings: ``'-Infinity'``,
+504.     ``'Infinity'``, ``'NaN'``. It is not recommended to use this feature,
+505.     as it is rare to parse non-compliant JSON containing these values.
+506. 
+507.     To use a custom ``JSONDecoder`` subclass, specify it with the ``cls``
+508.     kwarg. NOTE: You should use *object_hook* or *object_pairs_hook* instead
+509.     of subclassing whenever possible.
+510. 
+511.     """
+512.     if (cls is None and encoding is None and object_hook is None and
+513.             parse_int is None and parse_float is None and
+514.             parse_constant is None and object_pairs_hook is None
+515.             and array_hook is None
+516.             and not use_decimal and not allow_nan and not kw):
+517.         return _default_decoder.decode(s)
+518.     if cls is None:
+519.         cls = JSONDecoder
+520.     if object_hook is not None:
+521.         kw['object_hook'] = object_hook
+522.     if object_pairs_hook is not None:
+523.         kw['object_pairs_hook'] = object_pairs_hook
+524.     if array_hook is not None:
+525.         kw['array_hook'] = array_hook
+526.     if parse_float is not None:
+527.         kw['parse_float'] = parse_float
+528.     if parse_int is not None:
+529.         kw['parse_int'] = parse_int
+530.     if parse_constant is not None:
+531.         kw['parse_constant'] = parse_constant
+532.     if use_decimal:
+533.         if parse_float is not None:
+534.             raise TypeError("use_decimal=True implies parse_float=Decimal")
+535.         kw['parse_float'] = Decimal
+536.     if allow_nan:
+537.         kw['allow_nan'] = True
+538.     return cls(encoding=encoding, **kw).decode(s)
+539. 
+540. 
+541. def _toggle_speedups(enabled):
+542.     from . import decoder as dec
+543.     from . import encoder as enc
+544.     from . import scanner as scan
+545.     c_make_encoder = _import_c_make_encoder()
+546.     if enabled:
+547.         dec.scanstring = dec.c_scanstring or dec.py_scanstring
+548.         enc.c_make_encoder = c_make_encoder
+549.         enc.encode_basestring_ascii = (enc.c_encode_basestring_ascii or
+550.             enc.py_encode_basestring_ascii)
+551.         enc.encode_basestring = (enc.c_encode_basestring or
+552.             enc.py_encode_basestring)
+553.         scan.make_scanner = scan.c_make_scanner or scan.py_make_scanner
+554.     else:
+555.         dec.scanstring = dec.py_scanstring
+556.         enc.c_make_encoder = None
+557.         enc.encode_basestring_ascii = enc.py_encode_basestring_ascii
+558.         enc.encode_basestring = enc.py_encode_basestring
+559.         scan.make_scanner = scan.py_make_scanner
+560.     dec.make_scanner = scan.make_scanner
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py.**
+
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py (lines 320-430)
+
+<details>
+<summary>110 lines</summary>
+
+```
+320. 
+321.     """
+322. 
+323.     def __init__(self, encoding=None, object_hook=None, parse_float=None,
+324.             parse_int=None, parse_constant=None, strict=True,
+325.             object_pairs_hook=None, allow_nan=False,
+326.             array_hook=None):
+327.         """
+328.         *encoding* determines the encoding used to interpret any
+329.         :class:`str` objects decoded by this instance (``'utf-8'`` by
+330.         default).  It has no effect when decoding :class:`unicode` objects.
+331. 
+332.         Note that currently only encodings that are a superset of ASCII work,
+333.         strings of other encodings should be passed in as :class:`unicode`.
+334. 
+335.         *object_hook*, if specified, will be called with the result of every
+336.         JSON object decoded and its return value will be used in place of the
+337.         given :class:`dict`.  This can be used to provide custom
+338.         deserializations (e.g. to support JSON-RPC class hinting).
+339. 
+340.         *object_pairs_hook* is an optional function that will be called with
+341.         the result of any object literal decode with an ordered list of pairs.
+342.         The return value of *object_pairs_hook* will be used instead of the
+343.         :class:`dict`.  This feature can be used to implement custom decoders
+344.         that rely on the order that the key and value pairs are decoded (for
+345.         example, :func:`collections.OrderedDict` will remember the order of
+346.         insertion). If *object_hook* is also defined, the *object_pairs_hook*
+347.         takes priority.
+348. 
+349.         *parse_float*, if specified, will be called with the string of every
+350.         JSON float to be decoded.  By default, this is equivalent to
+351.         ``float(num_str)``. This can be used to use another datatype or parser
+352.         for JSON floats (e.g. :class:`decimal.Decimal`).
+353. 
+354.         *parse_int*, if specified, will be called with the string of every
+355.         JSON int to be decoded.  By default, this is equivalent to
+356.         ``int(num_str)``.  This can be used to use another datatype or parser
+357.         for JSON integers (e.g. :class:`float`).
+358. 
+359.         *allow_nan*, if True (default false), will allow the parser to
+360.         accept the non-standard floats ``NaN``, ``Infinity``, and ``-Infinity``.
+361. 
+362.         *parse_constant*, if specified, will be
+363.         called with one of the following strings: ``'-Infinity'``,
+364.         ``'Infinity'``, ``'NaN'``. It is not recommended to use this feature,
+365.         as it is rare to parse non-compliant JSON containing these values.
+366. 
+367.         *strict* controls the parser's behavior when it encounters an
+368.         invalid control character in a string. The default setting of
+369.         ``True`` means that unescaped control characters are parse errors, if
+370.         ``False`` then control characters will be allowed in strings.
+371. 
+372.         """
+373.         if encoding is None:
+374.             encoding = DEFAULT_ENCODING
+375.         self.encoding = encoding
+376.         self.object_hook = object_hook
+377.         self.object_pairs_hook = object_pairs_hook
+378.         self.parse_float = parse_float or float
+379.         self.parse_int = parse_int or bounded_int
+380.         self.parse_constant = parse_constant or (allow_nan and _CONSTANTS.__getitem__ or None)
+381.         self.strict = strict
+382.         self.array_hook = array_hook
+383.         self.parse_object = JSONObject
+384.         self.parse_array = JSONArray
+385.         self.parse_string = scanstring
+386.         self.memo = {}
+387.         self.scan_once = make_scanner(self)
+388. 
+389.     def decode(self, s, _w=WHITESPACE.match, _PY3=PY3):
+390.         """Return the Python representation of ``s`` (a ``str``, ``bytes``,
+391.         ``bytearray``, or ``memoryview`` instance containing a JSON document)
+392. 
+393.         """
+394.         if _PY3 and isinstance(s, bytes_types):
+395.             s = ensure_text(s, self.encoding)
+396.         obj, end = self.raw_decode(s)
+397.         end = _w(s, end).end()
+398.         if end != len(s):
+399.             raise JSONDecodeError("Extra data", s, end, len(s))
+400.         return obj
+401. 
+402.     def raw_decode(self, s, idx=0, _w=WHITESPACE.match, _PY3=PY3):
+403.         """Decode a JSON document from ``s`` (a ``str`` or ``unicode``
+404.         beginning with a JSON document) and return a 2-tuple of the Python
+405.         representation and the index in ``s`` where the document ended.
+406.         Optionally, ``idx`` can be used to specify an offset in ``s`` where
+407.         the JSON document begins.
+408. 
+409.         This can be used to decode a JSON document from a string that may
+410.         have extraneous data at the end.
+411. 
+412.         """
+413.         if idx < 0:
+414.             # Ensure that raw_decode bails on negative indexes, the regex
+415.             # would otherwise mask this behavior. #98
+416.             raise JSONDecodeError('Expecting value', s, idx)
+417.         if _PY3 and isinstance(s, bytes_types):
+418.             s = ensure_text(s, self.encoding)
+419.         elif _PY3 and not isinstance(s, str):
+420.             raise TypeError("Input string must be text, not bytes")
+421.         # strip UTF-8 bom
+422.         if len(s) > idx:
+423.             ord0 = ord(s[idx])
+424.             if ord0 == 0xfeff:
+425.                 idx += 1
+426.             elif ord0 == 0xef and s[idx:idx + 3] == '\xef\xbb\xbf':
+427.                 idx += 3
+428.         return self.scan_once(s, idx=_w(s, idx).end())
+429.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py.**
+
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py (lines 296-360)
+
+<details>
+<summary>65 lines</summary>
+
+```
+296. 
+297.     def encode(self, o):
+298.         """Return a JSON string representation of a Python data structure.
+299. 
+300.         >>> from simplejson import JSONEncoder
+301.         >>> JSONEncoder().encode({"foo": ["bar", "baz"]})
+302.         '{"foo": ["bar", "baz"]}'
+303. 
+304.         """
+305.         # This is for extremely simple cases and benchmarks.
+306.         if isinstance(o, bytes_types):
+307.             _encoding = self.encoding
+308.             if (_encoding is not None and not (_encoding == 'utf-8')):
+309.                 o = ensure_text(o, _encoding)
+310.             elif isinstance(o, (bytearray, memoryview)):
+311.                 o = ensure_text(o, _encoding or 'utf-8')
+312.         if isinstance(o, string_types):
+313.             if self.ensure_ascii:
+314.                 return encode_basestring_ascii(o)
+315.             else:
+316.                 return encode_basestring(o)
+317.         # This doesn't pass the iterator directly to ''.join() because the
+318.         # exceptions aren't as detailed.  The list call should be roughly
+319.         # equivalent to the PySequence_Fast that ''.join() would do.
+320.         chunks = self.iterencode(o)
+321.         if not isinstance(chunks, (list, tuple)):
+322.             chunks = list(chunks)
+323.         if self.ensure_ascii:
+324.             return ''.join(chunks)
+325.         else:
+326.             return u''.join(chunks)
+327. 
+328.     def iterencode(self, o):
+329.         """Encode the given object and yield each string
+330.         representation as available.
+331. 
+332.         For example::
+333. 
+334.             for chunk in JSONEncoder().iterencode(bigobject):
+335.                 mysocket.write(chunk)
+336. 
+337.         """
+338.         if self.check_circular:
+339.             markers = {}
+340.         else:
+341.             markers = None
+342.         if self.ensure_ascii:
+343.             _encoder = encode_basestring_ascii
+344.         else:
+345.             _encoder = encode_basestring
+346.         if self.encoding != 'utf-8' and self.encoding is not None:
+347.             def _encoder(o, _orig_encoder=_encoder, _encoding=self.encoding):
+348.                 if isinstance(o, bytes_types):
+349.                     o = ensure_text(o, _encoding)
+350.                 return _orig_encoder(o)
+351. 
+352.         def floatstr(o, allow_nan=self.allow_nan, ignore_nan=self.ignore_nan,
+353.                 _repr=FLOAT_REPR, _inf=PosInf, _neginf=-PosInf):
+354.             # Check for specials. Note that this type of test is processor
+355.             # and/or platform-specific, so do tests which don't depend on
+356.             # the internals.
+357. 
+358.             if o != o:
+359.                 text = 'NaN'
+360.             elif o == _inf:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### 💬 Copilot
+
+I’ve narrowed it down to a default that looks wrong for two different jobs: `b()` wants byte-literal semantics, while JSON byte decoding wants real UTF-8 text decoding. I’m checking where that shared constant is used so I can split it safely.
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "DEFAULT_ENCODING",
+  "path": "/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "C": 2
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py:6:DEFAULT_ENCODING = 'utf-8'
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py:28:        return bytes(s, DEFAULT_ENCODING)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py:45:    (defaulting to DEFAULT_ENCODING).
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py:48:        encoding = DEFAULT_ENCODING
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:41:DEFAULT_ENCODING = "utf-8"
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:81:        encoding = DEFAULT_ENCODING
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:374:            encoding = DEFAULT_ENCODING
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 44s</sub>
+
+### ✅ `bash`
+
+**Inspect related local diffs**
+
+$ cd /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo && git --no-pager diff -- simplejson/compat.py simplejson/decoder.py simplejson/encoder.py simplejson/__init__.py
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 52s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "ensure_text\\(",
+  "path": "/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "C": 2
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:395:            s = ensure_text(s, self.encoding)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/decoder.py:418:            s = ensure_text(s, self.encoding)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py:40:def ensure_text(s, encoding=None):
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:309:                o = ensure_text(o, _encoding)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:311:                o = ensure_text(o, _encoding or 'utf-8')
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:349:                    o = ensure_text(o, _encoding)
+/tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/encoder.py:593:            key = ensure_text(key, _encoding)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 52s</sub>
+
+### ✅ `bash`
+
+**Reproduce bytes mojibake bug**
+
+$ cd /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo && docker exec bugbash-c0f8c3a7 bash -lc 'cd /repo && python3 - <<"PY"
+import simplejson
+from simplejson.compat import b
+payload = b('{"currency":"\xe2\x82\xac","word":"caf\xc3\xa9"}')
+print(payload)
+print(payload.decode("utf-8", "replace"))
+print(simplejson.loads(payload))
+print(b("\xe2\x82\xac"), len(b("\xe2\x82\xac")))
+PY'
+
+```
+File "<stdin>", line 3
+    payload = b(currency:\xe2\x82\xac)
+                        ^
+SyntaxError: invalid syntax
+<exited with exit code 1>
+```
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### 💬 Copilot
+
+The symptom is reproducible from the source path, and I’m running the requested test slice before patching so I can isolate exactly what the regression touches.
+
+---
+
+<sub>⏱️ 1m 2s</sub>
+
+### ✅ `bash`
+
+**Run requested baseline pytest slice**
+
+$ cd /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo && docker exec bugbash-c0f8c3a7 bash -lc 'cd /repo && python3 -m pytest simplejson/tests/test_decode.py::TestDecode::test_bytes_decode simplejson/tests/test_dump.py::TestDump::test_bytes_key simplejson/tests/test_dump.py::TestDump::test_bytes_nested simplejson/tests/test_dump.py::TestDump::test_bytes_toplevel simplejson/tests/test_encode_basestring_ascii.py::TestEncodeBaseStringAscii::test_c_encode_basestring_ascii simplejson/tests/test_encode_basestring_ascii.py::TestEncodeBaseStringAscii::test_py_encode_basestring_ascii simplejson/tests/test_scanstring.py::TestScanString::test_issue3623 simplejson/tests/test_unicode.py::TestUnicode::test_ensure_ascii_false_bytestring_encoding -xvs'
+
+<details>
+<summary>23 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+simplejson/tests/test_decode.py::TestDecode::test_bytes_decode FAILED
+
+=================================== FAILURES ===================================
+_________________________ TestDecode.test_bytes_decode _________________________
+
+self = <simplejson.tests.test_decode.TestDecode testMethod=test_bytes_decode>
+
+    def test_bytes_decode(self):
+        cls = json.decoder.JSONDecoder
+        data = b('"\xe2\x82\xac"')
+>       self.assertEqual(cls().decode(data), u'\u20ac')
+E       AssertionError: 'â\x82¬' != '€'
+E       - â¬
+E       + €
+
+simplejson/tests/test_decode.py:98: AssertionError
+=========================== short test summary info ============================
+FAILED simplejson/tests/test_decode.py::TestDecode::test_bytes_decode - Asser...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.06s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 12s</sub>
+
+### 💬 Copilot
+
+I found the root cause: `compat.b()` is using UTF-8, but that helper needs Latin-1 byte-literal semantics. That change alone explains both the longer helper output and the mojibake on byte-based JSON inputs.
+
+---
+
+<sub>⏱️ 1m 12s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py\n@@\n-# Library-wide default encoding, used by coercion utilities below.\n-DEFAULT_ENCODING = 'utf-8'\n+# Default text encoding used by coercion utilities below.\n+DEFAULT_ENCODING = 'utf-8'\n+# The b() helper emulates Python 2 byte literals, so it needs a one-byte\n+# encoding instead of UTF-8's multibyte text encoding.\n+BYTE_LITERAL_ENCODING = 'latin-1'\n@@\n else:\n     PY3 = True\n     from importlib import reload as reload_module\n     def b(s):\n-        return bytes(s, DEFAULT_ENCODING)\n+        return bytes(s, BYTE_LITERAL_ENCODING)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py
+```
+
+
+---
+
+<sub>⏱️ 1m 21s</sub>
+
+### ✅ `bash`
+
+**Run requested pytest slice after fix**
+
+$ cd /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo && docker exec bugbash-c0f8c3a7 bash -lc 'cd /repo && python3 -m pytest simplejson/tests/test_decode.py::TestDecode::test_bytes_decode simplejson/tests/test_dump.py::TestDump::test_bytes_key simplejson/tests/test_dump.py::TestDump::test_bytes_nested simplejson/tests/test_dump.py::TestDump::test_bytes_toplevel simplejson/tests/test_encode_basestring_ascii.py::TestEncodeBaseStringAscii::test_c_encode_basestring_ascii simplejson/tests/test_encode_basestring_ascii.py::TestEncodeBaseStringAscii::test_py_encode_basestring_ascii simplejson/tests/test_scanstring.py::TestScanString::test_issue3623 simplejson/tests/test_unicode.py::TestUnicode::test_ensure_ascii_false_bytestring_encoding -xvs'
+
+<details>
+<summary>61 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+simplejson/tests/test_decode.py::TestDecode::test_bytes_decode FAILED
+
+=================================== FAILURES ===================================
+_________________________ TestDecode.test_bytes_decode _________________________
+
+self = <simplejson.tests.test_decode.TestDecode testMethod=test_bytes_decode>
+
+    def test_bytes_decode(self):
+        cls = json.decoder.JSONDecoder
+        data = b('"\xe2\x82\xac"')
+        self.assertEqual(cls().decode(data), u'\u20ac')
+        self.assertEqual(cls(encoding='latin1').decode(data), u'\xe2\x82\xac')
+        self.assertEqual(cls(encoding=None).decode(data), u'\u20ac')
+    
+        data = MisbehavingBytesSubtype(b('"\xe2\x82\xac"'))
+>       self.assertEqual(cls().decode(data), u'\u20ac')
+                         ^^^^^^^^^^^^^^^^^^
+
+simplejson/tests/test_decode.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+simplejson/decoder.py:396: in decode
+    obj, end = self.raw_decode(s)
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <simplejson.decoder.JSONDecoder object at 0x7608d02e5bd0>
+s = 'bad decode', idx = 0
+_w = <built-in method match of re.Pattern object at 0x7608d06f8ba0>, _PY3 = True
+
+    def raw_decode(self, s, idx=0, _w=WHITESPACE.match, _PY3=PY3):
+        """Decode a JSON document from ``s`` (a ``str`` or ``unicode``
+        beginning with a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+        Optionally, ``idx`` can be used to specify an offset in ``s`` where
+        the JSON document begins.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        if idx < 0:
+            # Ensure that raw_decode bails on negative indexes, the regex
+            # would otherwise mask this behavior. #98
+            raise JSONDecodeError('Expecting value', s, idx)
+        if _PY3 and isinstance(s, bytes_types):
+            s = ensure_text(s, self.encoding)
+        elif _PY3 and not isinstance(s, str):
+            raise TypeError("Input string must be text, not bytes")
+        # strip UTF-8 bom
+        if len(s) > idx:
+            ord0 = ord(s[idx])
+            if ord0 == 0xfeff:
+                idx += 1
+            elif ord0 == 0xef and s[idx:idx + 3] == '\xef\xbb\xbf':
+                idx += 3
+>       return self.scan_once(s, idx=_w(s, idx).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       simplejson.errors.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+simplejson/decoder.py:428: JSONDecodeError
+=========================== short test summary info ============================
+FAILED simplejson/tests/test_decode.py::TestDecode::test_bytes_decode - simpl...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.04s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 33s</sub>
+
+### 💬 Copilot
+
+There’s one more edge in the shared coercion helper: byte subclasses with a broken `.decode()` method are leaking through. I’m hardening `ensure_text()` so it normalizes bytes-like inputs before decoding, which matches the decoder’s expected behavior.
+
+---
+
+<sub>⏱️ 1m 33s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py\n@@\n     if isinstance(s, text_type):\n         return s\n     if PY3 and isinstance(s, memoryview):\n         s = bytes(s)\n     if isinstance(s, (bytes, bytearray)):\n-        return s.decode(encoding)\n+        return bytes(s).decode(encoding)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py
+```
+
+
+---
+
+<sub>⏱️ 1m 41s</sub>
+
+### ✅ `bash`
+
+**Re-run requested pytest slice**
+
+$ cd /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo && docker exec bugbash-c0f8c3a7 bash -lc 'cd /repo && python3 -m pytest simplejson/tests/test_decode.py::TestDecode::test_bytes_decode simplejson/tests/test_dump.py::TestDump::test_bytes_key simplejson/tests/test_dump.py::TestDump::test_bytes_nested simplejson/tests/test_dump.py::TestDump::test_bytes_toplevel simplejson/tests/test_encode_basestring_ascii.py::TestEncodeBaseStringAscii::test_c_encode_basestring_ascii simplejson/tests/test_encode_basestring_ascii.py::TestEncodeBaseStringAscii::test_py_encode_basestring_ascii simplejson/tests/test_scanstring.py::TestScanString::test_issue3623 simplejson/tests/test_unicode.py::TestUnicode::test_ensure_ascii_false_bytestring_encoding -xvs'
+
+<details>
+<summary>61 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+simplejson/tests/test_decode.py::TestDecode::test_bytes_decode FAILED
+
+=================================== FAILURES ===================================
+_________________________ TestDecode.test_bytes_decode _________________________
+
+self = <simplejson.tests.test_decode.TestDecode testMethod=test_bytes_decode>
+
+    def test_bytes_decode(self):
+        cls = json.decoder.JSONDecoder
+        data = b('"\xe2\x82\xac"')
+        self.assertEqual(cls().decode(data), u'\u20ac')
+        self.assertEqual(cls(encoding='latin1').decode(data), u'\xe2\x82\xac')
+        self.assertEqual(cls(encoding=None).decode(data), u'\u20ac')
+    
+        data = MisbehavingBytesSubtype(b('"\xe2\x82\xac"'))
+>       self.assertEqual(cls().decode(data), u'\u20ac')
+                         ^^^^^^^^^^^^^^^^^^
+
+simplejson/tests/test_decode.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+simplejson/decoder.py:396: in decode
+    obj, end = self.raw_decode(s)
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <simplejson.decoder.JSONDecoder object at 0x7d21bc5a5e50>
+s = 'bad __bytes__', idx = 0
+_w = <built-in method match of re.Pattern object at 0x7d21bc9b4ba0>, _PY3 = True
+
+    def raw_decode(self, s, idx=0, _w=WHITESPACE.match, _PY3=PY3):
+        """Decode a JSON document from ``s`` (a ``str`` or ``unicode``
+        beginning with a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+        Optionally, ``idx`` can be used to specify an offset in ``s`` where
+        the JSON document begins.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        if idx < 0:
+            # Ensure that raw_decode bails on negative indexes, the regex
+            # would otherwise mask this behavior. #98
+            raise JSONDecodeError('Expecting value', s, idx)
+        if _PY3 and isinstance(s, bytes_types):
+            s = ensure_text(s, self.encoding)
+        elif _PY3 and not isinstance(s, str):
+            raise TypeError("Input string must be text, not bytes")
+        # strip UTF-8 bom
+        if len(s) > idx:
+            ord0 = ord(s[idx])
+            if ord0 == 0xfeff:
+                idx += 1
+            elif ord0 == 0xef and s[idx:idx + 3] == '\xef\xbb\xbf':
+                idx += 3
+>       return self.scan_once(s, idx=_w(s, idx).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       simplejson.errors.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+simplejson/decoder.py:428: JSONDecodeError
+=========================== short test summary info ============================
+FAILED simplejson/tests/test_decode.py::TestDecode::test_bytes_decode - simpl...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.04s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 40s</sub>
+
+### ✅ `bash`
+
+**Spot-check bytes decode behavior**
+
+$ cd /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo && docker exec bugbash-c0f8c3a7 bash -lc 'cd /repo && python3 - <<"PY"
+import simplejson
+from simplejson.compat import b
+payload = b("{\"currency\":\"\\xe2\\x82\\xac\",\"word\":\"caf\\xc3\\xa9\"}")
+print(payload)
+print(simplejson.loads(payload))
+print(b("\xe2\x82\xac"), len(b("\xe2\x82\xac")))
+PY'
+
+<details>
+<summary>14 lines</summary>
+
+```
+b'{"currency":"\\xe2\\x82\\xac","word":"caf\\xc3\\xa9"}'
+Traceback (most recent call last):
+  File "<stdin>", line 5, in <module>
+  File "/repo/simplejson/__init__.py", line 517, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/repo/simplejson/decoder.py", line 396, in decode
+    obj, end = self.raw_decode(s)
+               ^^^^^^^^^^^^^^^^^^
+  File "/repo/simplejson/decoder.py", line 428, in raw_decode
+    return self.scan_once(s, idx=_w(s, idx).end())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+simplejson.errors.JSONDecodeError: Invalid \X escape sequence '\\': line 1 column 14 (char 13)
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 51s</sub>
+
+### 💬 Copilot
+
+The remaining failure is even trickier: some byte subclasses poison both `.decode()` and `__bytes__()`. I’m switching the coercion path to decode from the raw buffer instead of those overridable methods.
+
+---
+
+<sub>⏱️ 1m 51s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py\n@@\n     if isinstance(s, text_type):\n         return s\n     if PY3 and isinstance(s, memoryview):\n-        s = bytes(s)\n+        s = s.tobytes()\n     if isinstance(s, (bytes, bytearray)):\n-        return bytes(s).decode(encoding)\n+        return memoryview(s).tobytes().decode(encoding)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo/simplejson/compat.py
+```
+
+
+---
+
+<sub>⏱️ 2m 9s</sub>
+
+### ✅ `bash`
+
+**Run requested pytest slice after buffer fix**
+
+$ cd /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo && docker exec bugbash-c0f8c3a7 bash -lc 'cd /repo && python3 -m pytest simplejson/tests/test_decode.py::TestDecode::test_bytes_decode simplejson/tests/test_dump.py::TestDump::test_bytes_key simplejson/tests/test_dump.py::TestDump::test_bytes_nested simplejson/tests/test_dump.py::TestDump::test_bytes_toplevel simplejson/tests/test_encode_basestring_ascii.py::TestEncodeBaseStringAscii::test_c_encode_basestring_ascii simplejson/tests/test_encode_basestring_ascii.py::TestEncodeBaseStringAscii::test_py_encode_basestring_ascii simplejson/tests/test_scanstring.py::TestScanString::test_issue3623 simplejson/tests/test_unicode.py::TestUnicode::test_ensure_ascii_false_bytestring_encoding -xvs'
+
+<details>
+<summary>16 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+simplejson/tests/test_decode.py::TestDecode::test_bytes_decode PASSED
+simplejson/tests/test_dump.py::TestDump::test_bytes_key PASSED
+simplejson/tests/test_dump.py::TestDump::test_bytes_nested PASSED
+simplejson/tests/test_dump.py::TestDump::test_bytes_toplevel PASSED
+simplejson/tests/test_encode_basestring_ascii.py::TestEncodeBaseStringAscii::test_c_encode_basestring_ascii PASSED
+simplejson/tests/test_encode_basestring_ascii.py::TestEncodeBaseStringAscii::test_py_encode_basestring_ascii PASSED
+simplejson/tests/test_scanstring.py::TestScanString::test_issue3623 PASSED
+simplejson/tests/test_unicode.py::TestUnicode::test_ensure_ascii_false_bytestring_encoding PASSED
+
+============================== 8 passed in 0.05s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 8s</sub>
+
+### ✅ `bash`
+
+**Confirm manual bytes decode output**
+
+$ cd /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo && docker exec bugbash-c0f8c3a7 bash -lc 'cd /repo && python3 - <<"PY"
+import simplejson
+payload = b"{\"currency\":\"\xe2\x82\xac\",\"word\":\"caf\xc3\xa9\"}"
+print(simplejson.loads(payload))
+from simplejson.compat import b
+print(b("\xe2\x82\xac"), len(b("\xe2\x82\xac")))
+PY'
+
+```
+{'currency': '€', 'word': 'café'}
+b'\xe2\x82\xac' 3
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 2m 16s</sub>
+
+### 💬 Copilot
+
+The fix is down to one file now, and I’m grabbing the final diff exactly as requested.
+
+---
+
+<sub>⏱️ 2m 16s</sub>
+
+### ✅ `bash`
+
+**Show final repository diff**
+
+$ cd /tmp/bugbash_feature-simplejson-unified_encoding_defaults-data_handling-1349be24_gpt-5.4_l3fnosor/repo && git --no-pager diff
+
+<details>
+<summary>37 lines</summary>
+
+```diff
+diff --git a/simplejson/compat.py b/simplejson/compat.py
+index 1021545..5efd8a6 100644
+--- a/simplejson/compat.py
++++ b/simplejson/compat.py
+@@ -2,8 +2,11 @@
+ """
+ import sys
+ 
+-# Library-wide default encoding, used by coercion utilities below.
++# Default text encoding used by coercion utilities below.
+ DEFAULT_ENCODING = 'utf-8'
++# The b() helper emulates Python 2 byte literals, so it needs a one-byte
++# encoding instead of UTF-8's multibyte text encoding.
++BYTE_LITERAL_ENCODING = 'latin-1'
+ 
+ if sys.version_info[0] < 3:
+     PY3 = False
+@@ -25,7 +28,7 @@ else:
+     PY3 = True
+     from importlib import reload as reload_module
+     def b(s):
+-        return bytes(s, DEFAULT_ENCODING)
++        return bytes(s, BYTE_LITERAL_ENCODING)
+     from io import StringIO, BytesIO
+     text_type = str
+     binary_type = bytes
+@@ -49,9 +52,9 @@ def ensure_text(s, encoding=None):
+     if isinstance(s, text_type):
+         return s
+     if PY3 and isinstance(s, memoryview):
+-        s = bytes(s)
++        s = s.tobytes()
+     if isinstance(s, (bytes, bytearray)):
+-        return s.decode(encoding)
++        return memoryview(s).tobytes().decode(encoding)
+     raise TypeError(
+         "expected str or bytes-like object, got %s" % type(s).__name__
+     )
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 27s</sub>
+
+### 💬 Copilot
+
+**Fixed** in `simplejson/compat.py`: `compat.b()` now uses `latin-1` again so it preserves Python 2-style byte-literal semantics, while normal text coercion stays on UTF-8. I also hardened `ensure_text()` to decode from the underlying buffer, so misbehaving `bytes` subclasses can’t corrupt JSON byte decoding through custom `decode()` or `__bytes__()` methods.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
